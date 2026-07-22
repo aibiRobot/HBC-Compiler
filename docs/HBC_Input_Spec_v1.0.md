@@ -552,7 +552,3 @@ HBC Input Specification v1.0
 
 Huixiang Baozi Compiler
 
-
-
-
-
