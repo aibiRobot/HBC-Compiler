@@ -4,14 +4,27 @@ class HBCProject:
 
         self.name = ""
 
+        # composition
         self.width = 0
         self.height = 0
 
         self.fps = 0
 
+        self.start_frame = 0
+        self.end_frame = 0
+
         self.duration = 0
 
+
+        # layers
+
         self.layers = []
+
+
+    def add_layer(self, layer):
+
+        self.layers.append(layer)
+
 
 
 class HBCLayer:
@@ -20,10 +33,24 @@ class HBCLayer:
 
         self.name = ""
 
-        self.type = ""
+        # Bodymovin layer type
 
-        self.parent = None
+        self.type = 0
 
         self.index = 0
 
-        self.visible = True
+
+        self.parent = None
+
+
+        self.hidden = False
+
+
+    def __repr__(self):
+
+        return (
+            f"Layer("
+            f"{self.name}, "
+            f"type={self.type}"
+            f")"
+        )

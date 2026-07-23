@@ -6,13 +6,15 @@ from compiler.model.project import (
 )
 
 
+
 class BodymovinParser:
 
 
-    def parse(self,path):
+    def parse(self, filename):
+
 
         with open(
-            path,
+            filename,
             "r",
             encoding="utf-8"
         ) as f:
@@ -24,29 +26,53 @@ class BodymovinParser:
         project=HBCProject()
 
 
+
+        # composition
+
         project.width=data.get(
-            "w",0
+            "w",
+            0
         )
 
+
         project.height=data.get(
-            "h",0
+            "h",
+            0
         )
 
 
         project.fps=data.get(
-            "fr",0
+            "fr",
+            30
         )
 
 
-        project.duration=(
-            data.get("op",0)
-            -
-            data.get("ip",0)
-        ) / project.fps
+        project.start_frame=data.get(
+            "ip",
+            0
+        )
+
+
+        project.end_frame=data.get(
+            "op",
+            0
+        )
+
+
+        if project.fps:
+
+            project.duration=(
+                project.end_frame
+                -
+                project.start_frame
+            ) / project.fps
 
 
 
-        for layer_data in data.get(
+        # layers
+
+
+        for item in data.get(
             "layers",
             []
         ):
@@ -55,27 +81,37 @@ class BodymovinParser:
             layer=HBCLayer()
 
 
-            layer.name=layer_data.get(
+            layer.name=item.get(
                 "nm",
-                "Unknown"
+                "Unnamed"
             )
 
 
-            layer.type=str(
-                layer_data.get(
-                    "ty",
-                    ""
-                )
+            layer.type=item.get(
+                "ty",
+                -1
             )
 
 
-            layer.index=layer_data.get(
+            layer.index=item.get(
                 "ind",
                 0
             )
 
 
-            project.layers.append(
+            layer.parent=item.get(
+                "parent",
+                None
+            )
+
+
+            layer.hidden=item.get(
+                "hd",
+                False
+            )
+
+
+            project.add_layer(
                 layer
             )
 
