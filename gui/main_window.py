@@ -3,7 +3,7 @@ from tkinter import filedialog
 from compiler.parser.bodymovin_parser import BodymovinParser
 from compiler.analyzer.semantic_analyzer import SemanticAnalyzer
 from compiler.analyzer.semantic_tree_builder import SemanticTreeBuilder
-
+from compiler.validator.validator import HBCValidator
 
 import tkinter as tk
 from tkinter import ttk
@@ -21,6 +21,8 @@ class HBCMainWindow:
         self.write_log("Loading: " + filename)
 
         parser = BodymovinParser()
+
+        validator = HBCValidator()
 
         analyzer = SemanticAnalyzer()
 
@@ -53,6 +55,10 @@ class HBCMainWindow:
             self.update_project(project)
 
             self.update_semantic_tree(semantic_root)
+
+            result = validator.validate(project)
+
+            self.show_validation_result(result)
 
             self.write_log("JSON loaded successfully.")
 
@@ -194,6 +200,16 @@ class HBCMainWindow:
 
         log_frame.pack(fill="x", padx=5, pady=5)
 
+        # Validation Report
+
+        validation_frame = ttk.LabelFrame(self.root, text="Validation Report")
+
+        validation_frame.pack(fill="x", padx=5, pady=5)
+
+        self.validation_text = tk.Text(validation_frame, height=6)
+
+        self.validation_text.pack(fill="x")
+
         self.log = tk.Text(log_frame, height=8)
 
         self.log.pack(fill="x")
@@ -203,6 +219,22 @@ class HBCMainWindow:
     def write_log(self, message):
 
         self.log.insert("end", message + "\n")
+
+    def show_validation_result(self, result):
+
+        self.validation_text.delete("1.0", "end")
+
+        if len(result.messages) == 0:
+
+            self.validation_text.insert("end", "✔ Validation Passed\n")
+
+            return
+
+        for msg in result.messages:
+
+            line = f"{msg.level}: " f"{msg.message}\n"
+
+            self.validation_text.insert("end", line)
 
     def run(self):
 
