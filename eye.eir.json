@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "canvas": {
+        "width": 360,
+        "height": 360,
+        "fps": 30
+    },
+    "nodes": [
+        {
+            "id": "EYE_WHITE",
+            "type": "ELLIPSE",
+            "render_order": 0,
+            "geometry": {
+                "cx": 180,
+                "cy": 180,
+                "radius": 150
+            },
+            "style": {},
+            "animation": {}
+        }
+    ]
+}
