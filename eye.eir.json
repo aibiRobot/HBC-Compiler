@@ -15,7 +15,14 @@
                 "cy": 180,
                 "radius": 150
             },
-            "style": {},
+            "style": {
+                "fill": [
+                    255,
+                    255,
+                    255
+                ],
+                "opacity": 1.0
+            },
             "transform": {
                 "position": {
                     "x": 0,
@@ -30,47 +37,64 @@
             "animation": {}
         },
         {
-            "id":"EYE_PUPIL",
-
-            "type":"ELLIPSE",
-
-            "render_order":20,
-
-            "geometry":
-            {
-            "cx":180,
-            "cy":180,
-            "radius":90
+            "id": "EYE_PUPIL",
+            "type": "ELLIPSE",
+            "render_order": 20,
+            "geometry": {
+                "cx": 180,
+                "cy": 180,
+                "radius": 90
             },
-
-            "style":{},
-
-            "transform":
-            {
-            "position":{"x":0,"y":0},
-            "scale":{"x":1,"y":1},
-            "rotation":0
+            "style": {
+                "fill": [
+                    0,
+                    0,
+                    0
+                ],
+                "opacity": 1.0
             },
-
-            "animation":{}
+            "transform": {
+                "position": {
+                    "x": 0,
+                    "y": 0
+                },
+                "scale": {
+                    "x": 1,
+                    "y": 1
+                },
+                "rotation": 0
+            },
+            "animation": {}
         },
         {
-            "id":"EYE_GLINT",
-
-            "type":"ELLIPSE",
-
-            "render_order":30,
-
-            "geometry":
-            {
-            "cx":140,
-            "cy":140,
-            "radius":20
+            "id": "EYE_GLINT",
+            "type": "ELLIPSE",
+            "render_order": 30,
+            "geometry": {
+                "cx": 140,
+                "cy": 140,
+                "radius": 20
             },
-            "style":{},
-            "transform":{},
-            "animation":{}
-
+            "style": {
+                "fill": [
+                    255,
+                    255,
+                    255
+                ],
+                "opacity": 1.0
+            },
+            "transform": {
+                "position": {
+                    "x": 0,
+                    "y": 0
+                },
+                "scale": {
+                    "x": 1,
+                    "y": 1
+                },
+                "rotation": 0
+            },
+            "animation": {}
         }
     ]
 }

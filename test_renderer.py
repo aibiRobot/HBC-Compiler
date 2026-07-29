@@ -1,61 +1,46 @@
-from compiler.eir.binary.hbc_loader import HBCLoader
-
-from compiler.renderer.framebuffer import FrameBuffer
-
-from compiler.renderer.renderer import Renderer
-
-# =========================
-# Load HBC
-# =========================
+from compiler.renderer.primitives import draw_ellipse
 
 
-loader = HBCLoader()
+class Renderer:
 
+    def __init__(self, framebuffer):
 
-project = loader.load("eye.hbc")
+        self.framebuffer = framebuffer
 
+    def render(self, project):
 
-print("===================")
+        # 清屏
 
-print("HBC Loaded")
+        self.framebuffer.clear((0, 0, 0))
 
-print("===================")
+        # Render Order排序
 
+        nodes = sorted(project.nodes, key=lambda x: x.render_order)
 
-print("Nodes:", len(project.nodes))
+        for node in nodes:
 
+            self.draw_node(node)
 
-# =========================
-# FrameBuffer
-# =========================
+    def draw_node(self, node):
 
+        print("DRAW NODE:", node.id, node.type, node.geometry)
 
-framebuffer = FrameBuffer(project.width, project.height)
+        # 当前只支持Ellipse
 
+        if node.type != 1:
 
-# =========================
-# Renderer
-# =========================
+            return
 
+        geometry = node.geometry
 
-renderer = Renderer(framebuffer)
+        # =========================
+        # Style驱动颜色
+        # =========================
 
+        fill = node.style.get("fill", [255, 255, 255])
 
-renderer.render(project)
+        color = tuple(fill)
 
+        print("DRAW ELLIPSE:", geometry["cx"], geometry["cy"], geometry["radius"], color)
 
-# =========================
-# Save Image
-# =========================
-
-
-framebuffer.save("eye_preview.png")
-
-
-print("===================")
-
-print("Render Finished")
-
-print("Output: eye_preview.png")
-
-print("===================")
+        draw_ellipse(self.framebuffer, geometry["cx"], geometry["cy"], geometry["radius"], color)

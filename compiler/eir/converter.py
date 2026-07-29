@@ -47,6 +47,10 @@ class SemanticToEIRConverter:
 
             return None
 
+    # ==========================
+    # EYE WHITE
+    # ==========================
+
     def create_eye_white(self, node):
 
         eir = EIRNode()
@@ -57,7 +61,19 @@ class SemanticToEIRConverter:
 
         eir.geometry = self.mapper.map_geometry(node.layer)
 
+        eir.style = {"fill": [255, 255, 255], "opacity": 1.0}
+
+        eir.render_order = 0
+
+        eir.transform = {"position": {"x": 0, "y": 0}, "scale": {"x": 1, "y": 1}, "rotation": 0}
+
+        eir.animation = {}
+
         return eir
+
+    # ==========================
+    # PUPIL
+    # ==========================
 
     def create_pupil(self, node):
 
@@ -69,11 +85,19 @@ class SemanticToEIRConverter:
 
         eir.geometry = {"cx": 180, "cy": 180, "radius": 90}
 
-        eir.style = {"fill": "000000"}
+        eir.style = {"fill": [0, 0, 0], "opacity": 1.0}
 
         eir.render_order = 20
 
+        eir.transform = {"position": {"x": 0, "y": 0}, "scale": {"x": 1, "y": 1}, "rotation": 0}
+
+        eir.animation = {}
+
         return eir
+
+    # ==========================
+    # GLINT
+    # ==========================
 
     def create_glint(self, node):
 
@@ -85,8 +109,12 @@ class SemanticToEIRConverter:
 
         eir.geometry = {"cx": 140, "cy": 140, "radius": 20}
 
-        eir.style = {"fill": "FFFFFF"}
+        eir.style = {"fill": [255, 255, 255], "opacity": 1.0}
 
         eir.render_order = 30
+
+        eir.transform = {"position": {"x": 0, "y": 0}, "scale": {"x": 1, "y": 1}, "rotation": 0}
+
+        eir.animation = {}
 
         return eir

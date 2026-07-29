@@ -10,6 +10,10 @@ class EIRNode:
 
         self.geometry = {}
 
-        self.style = {}
+        # Style
+
+        self.style = {"fill": [255, 255, 255], "opacity": 1.0}
+
+        self.transform = {}
 
         self.animation = {}

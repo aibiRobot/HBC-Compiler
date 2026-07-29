@@ -19,8 +19,6 @@ class HBCLoader:
 
         offset = 0
 
-        # Header
-
         magic = data[offset : offset + 4]
 
         offset += 4
@@ -32,8 +30,6 @@ class HBCLoader:
         version = data[offset]
 
         offset += 1
-
-        # Canvas
 
         width, height, fps = struct.unpack_from("<HHB", data, offset)
 
@@ -47,19 +43,15 @@ class HBCLoader:
 
         project.fps = fps
 
-        # Node count
-
         count = data[offset]
 
         offset += 1
 
         for i in range(count):
 
-            node = self.read_node(data, offset)
+            node, offset = self.read_node(data, offset)
 
-            offset = node[1]
-
-            project.nodes.append(node[0])
+            project.nodes.append(node)
 
         return project
 
@@ -86,5 +78,21 @@ class HBCLoader:
             offset += 6
 
             node.geometry = {"cx": cx, "cy": cy, "radius": radius}
+
+        # =================
+        # Style
+        # =================
+
+        r = data[offset]
+
+        g = data[offset + 1]
+
+        b = data[offset + 2]
+
+        alpha = data[offset + 3]
+
+        offset += 4
+
+        node.style = {"fill": [r, g, b], "opacity": alpha / 255.0}
 
         return node, offset

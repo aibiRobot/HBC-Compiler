@@ -19,20 +19,45 @@ class RuntimeConverter:
 
             runtime_node = RuntimeNode()
 
-            # runtime_node.id = node["id"]
+            # ==========================
+            # Basic Info
+            # ==========================
+
             runtime_node.id = RuntimeNode.ID_MAP[node["id"]]
 
             runtime_node.type = RuntimeNode.TYPE_MAP[node["type"]]
 
             runtime_node.render_order = node["render_order"]
 
+            # ==========================
+            # Geometry
+            # ==========================
+
             runtime_node.geometry = node["geometry"]
 
-            runtime_node.style = node["style"]
+            # ==========================
+            # Style System
+            # ==========================
 
-            runtime_node.transform = node["transform"]
+            if "style" in node:
 
-            runtime_node.animation = node["animation"]
+                runtime_node.style = node["style"]
+
+            # ==========================
+            # Transform
+            # ==========================
+
+            if "transform" in node:
+
+                runtime_node.transform = node["transform"]
+
+            # ==========================
+            # Animation
+            # ==========================
+
+            if "animation" in node:
+
+                runtime_node.animation = node["animation"]
 
             project.nodes.append(runtime_node)
 

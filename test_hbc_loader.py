@@ -10,7 +10,6 @@ print("===================")
 
 print("Loaded HBC")
 
-
 print("===================")
 
 
@@ -34,3 +33,5 @@ for node in project.nodes:
     print("Render:", node.render_order)
 
     print("Geometry:", node.geometry)
+
+    print("Style:", node.style)

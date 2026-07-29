@@ -1,11 +1,9 @@
 class RuntimeNode:
 
-    # Node ID
     # Semantic Name -> Runtime ID
 
     ID_MAP = {"EYE_WHITE": 1, "EYE_PUPIL": 2, "EYE_GLINT": 3}
 
-    # Geometry Type
     # EIR Type -> Runtime Type
 
     TYPE_MAP = {"ELLIPSE": 1, "RECTANGLE": 2, "PATH": 3}
@@ -20,8 +18,12 @@ class RuntimeNode:
 
         self.geometry = {}
 
-        self.style = {}
+        # ==========================
+        # Style System
+        # ==========================
 
-        self.transform = {}
+        self.style = {"fill": [255, 255, 255], "opacity": 1.0}
+
+        self.transform = {"position": {"x": 0, "y": 0}, "scale": {"x": 1, "y": 1}, "rotation": 0}
 
         self.animation = {}

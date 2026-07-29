@@ -9,11 +9,7 @@ class Renderer:
 
     def render(self, project):
 
-        # 清屏
-
         self.framebuffer.clear((0, 0, 0))
-
-        # Render Order排序
 
         nodes = sorted(project.nodes, key=lambda x: x.render_order)
 
@@ -23,7 +19,7 @@ class Renderer:
 
     def draw_node(self, node):
 
-        print("DRAW NODE:", node.id, node.type, node.geometry)
+        print("DRAW NODE:", node.id, node.type)
 
         if node.type != 1:
 
@@ -31,20 +27,12 @@ class Renderer:
 
         geometry = node.geometry
 
-        if node.id == 1:
+        # ==========================
+        # Style System
+        # ==========================
 
-            color = (255, 255, 255)
+        color = node.style.get("fill", [255, 255, 255])
 
-        elif node.id == 2:
-
-            color = (20, 20, 20)
-
-        elif node.id == 3:
-
-            color = (255, 255, 255)
-
-        else:
-
-            color = (255, 0, 0)
+        color = tuple(color)
 
         draw_ellipse(self.framebuffer, geometry["cx"], geometry["cy"], geometry["radius"], color)
