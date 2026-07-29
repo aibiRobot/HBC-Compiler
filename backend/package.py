@@ -2,80 +2,115 @@
 HBC Animation Package Writer
 
 Version:
-    HBC v0.2.7.6.3
+    HBC v0.2.8.7.2
 
 
-Build final .hbcanim package
+Layer UUID Binding format
 
 
 """
 
-import json
 import struct
 import zlib
 
+MAGIC = b"HBCA"
 
-from .serializer import HBCAnimSerializer
+
+VERSION = 2
 
 
 class AnimationPackageWriter:
 
-    MAGIC = b"HBCA"
-
-    VERSION = 1
-
     def __init__(self):
 
-        self.serializer = HBCAnimSerializer()
+        pass
 
-    def build(self, clip, metadata=None):
+    def write(self, clip):
 
-        if metadata is None:
-
-            metadata = {}
+        data = bytearray()
 
         #
-        # Animation Binary
+        # Magic
         #
 
-        anim_data = self.serializer.serialize(clip)
+        data.extend(MAGIC)
 
         #
-        # Metadata JSON
+        # Version
         #
 
-        meta_data = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
-
-        package = bytearray()
-
-        #
-        # Header
-        #
-
-        package += self.MAGIC
-
-        package += struct.pack("I", self.VERSION)
-
-        package += struct.pack("I", len(meta_data))
+        data.extend(struct.pack("<I", VERSION))
 
         #
         # Metadata
         #
 
-        package += meta_data
+        metadata = clip.metadata
+
+        name = metadata.get("name", "").encode("utf-8")
+
+        data.extend(struct.pack("<H", len(name)))
+
+        data.extend(name)
+
+        fps = metadata.get("fps", 30)
+
+        duration = metadata.get("duration", 0)
+
+        data.extend(struct.pack("<II", fps, duration))
 
         #
-        # Animation Data
+        # Track count
         #
 
-        package += anim_data
+        data.extend(struct.pack("<I", len(clip.tracks)))
 
         #
-        # CRC32
+        # Tracks
         #
 
-        crc = zlib.crc32(package)
+        for track in clip.tracks:
 
-        package += struct.pack("I", crc)
+            #
+            # UUID Layer ID
+            #
 
-        return bytes(package)
+            data.extend(struct.pack("<I", track.layer_id))
+
+            #
+            # Property
+            #
+
+            prop = track.property.encode("utf-8")
+
+            data.extend(struct.pack("<H", len(prop)))
+
+            data.extend(prop)
+
+            #
+            # Keyframes
+            #
+
+            data.extend(struct.pack("<I", len(track.keyframes)))
+
+            for key in track.keyframes:
+
+                data.extend(struct.pack("<I", key.frame))
+
+                #
+                # value type:
+                #
+                # 2 floats
+                #
+
+                data.extend(struct.pack("<ff", key.value[0], key.value[1]))
+
+        #
+        # CRC
+        #
+
+        crc = zlib.crc32(data)
+
+        data.extend(struct.pack("<I", crc))
+
+        return bytes(data)

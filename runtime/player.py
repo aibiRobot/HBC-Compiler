@@ -2,16 +2,20 @@
 HBC Animation Player
 
 Version:
-    HBC v0.2.8.6.1
+    HBC v0.2.8.7.1
 
 
 Runtime animation controller
 
+
 Features:
+
     - Animation Clock
     - Keyframe Evaluation
     - Multi Property Transform
-    - Per Layer Transform Instance
+    - Layer Transform Instance
+    - Runtime Layer Binding
+
 
 """
 
@@ -24,6 +28,9 @@ from runtime.evaluator import KeyframeEvaluator
 from runtime.layer_transform import LayerTransformInstance
 
 
+from runtime.binding import LayerBindingManager
+
+
 class AnimationPlayer:
 
     def __init__(self, clip):
@@ -31,19 +38,27 @@ class AnimationPlayer:
         self.clip = clip
 
         #
-        # Animation Clock
+        # Animation clock
         #
 
         self.clock = AnimationClock(fps=self.get_fps(), duration=self.get_duration())
 
         #
-        # Keyframe Evaluator
+        # Keyframe evaluator
         #
 
         self.evaluator = KeyframeEvaluator()
 
         #
-        # Layer Transform Storage
+        # Layer binding
+        #
+
+        self.layer_tree = None
+
+        self.binding_manager = None
+
+        #
+        # Runtime layer transform instances
         #
         # {
         #   layer_id:
@@ -56,12 +71,17 @@ class AnimationPlayer:
         #
         # Matrix cache
         #
+        # {
+        #   layer_id:
+        #       Matrix2D
+        # }
+        #
 
         self.transforms = {}
 
-    # -------------------------------------------------
-    # Animation Information
-    # -------------------------------------------------
+    # --------------------------------------------------
+    # Animation Info
+    # --------------------------------------------------
 
     def get_fps(self):
 
@@ -83,9 +103,26 @@ class AnimationPlayer:
 
         return duration
 
-    # -------------------------------------------------
-    # Layer Transform
-    # -------------------------------------------------
+    # --------------------------------------------------
+    # Layer Binding
+    # --------------------------------------------------
+
+    def bind_layers(self, layer_tree):
+        """
+        Bind Animation Track target
+        to Runtime LayerNode
+
+        """
+
+        self.layer_tree = layer_tree
+
+        self.binding_manager = LayerBindingManager(layer_tree)
+
+        self.binding_manager.build(self.clip.tracks)
+
+    # --------------------------------------------------
+    # Layer Transform Instance
+    # --------------------------------------------------
 
     def get_layer_transform(self, layer_id):
 
@@ -95,9 +132,9 @@ class AnimationPlayer:
 
         return self.layer_transforms[layer_id]
 
-    # -------------------------------------------------
+    # --------------------------------------------------
     # Control
-    # -------------------------------------------------
+    # --------------------------------------------------
 
     def play(self):
 
@@ -113,14 +150,16 @@ class AnimationPlayer:
 
         self.transforms.clear()
 
-    # -------------------------------------------------
-    # Runtime Update
-    # -------------------------------------------------
+        self.layer_transforms.clear()
+
+    # --------------------------------------------------
+    # Update
+    # --------------------------------------------------
 
     def update(self, delta_ms):
 
         #
-        # Update clock
+        # Update time
         #
 
         self.clock.update(delta_ms)
@@ -131,12 +170,13 @@ class AnimationPlayer:
         # Collect properties
         #
         # {
-        #   layer:
-        #       {
-        #          position:[],
-        #          scale:[],
-        #          rotation:
-        #       }
+        #   layer_id:
+        #   {
+        #       position:[x,y],
+        #       scale:[sx,sy],
+        #       rotation:r,
+        #       opacity:o
+        #   }
         # }
         #
 
@@ -152,27 +192,51 @@ class AnimationPlayer:
 
             target = track.target
 
-            if target not in layer_properties:
+            #
+            # Layer Binding
+            #
 
-                layer_properties[target] = {}
+            layer = None
 
-            layer_properties[target][track.property] = value
+            if self.binding_manager:
+
+                layer = self.binding_manager.resolve(target)
+
+                if layer is None:
+
+                    continue
+
+                layer_id = layer.layer_id
+
+            else:
+
+                #
+                # Backward compatibility
+                #
+
+                layer_id = target
+
+            if layer_id not in layer_properties:
+
+                layer_properties[layer_id] = {}
+
+            layer_properties[layer_id][track.property] = value
 
         #
-        # Update each layer
+        # Resolve every layer transform
         #
 
         for layer_id, properties in layer_properties.items():
 
-            layer = self.get_layer_transform(layer_id)
+            instance = self.get_layer_transform(layer_id)
 
-            matrix = layer.update(properties)
+            matrix = instance.update(properties)
 
             self.transforms[layer_id] = matrix
 
-    # -------------------------------------------------
+    # --------------------------------------------------
     # Query
-    # -------------------------------------------------
+    # --------------------------------------------------
 
     def get_transform(self, layer_id):
 
@@ -180,11 +244,11 @@ class AnimationPlayer:
 
     def get_layer_state(self, layer_id):
 
-        layer = self.layer_transforms.get(layer_id)
+        instance = self.layer_transforms.get(layer_id)
 
-        if layer:
+        if instance:
 
-            return layer.state
+            return instance.state
 
         return None
 

@@ -1,30 +1,36 @@
-from animation.ir import AnimationClipIR, AnimationTrack
-
-
 from backend.package import AnimationPackageWriter
 
-clip = AnimationClipIR("blink")
+from animation.clip import AnimationClip
+
+from animation.track import AnimationTrack
+
+from animation.ir import AnimationKeyframe
+
+clip = AnimationClip()
 
 
-track = AnimationTrack("EYE_LID_TOP", "position")
+clip.metadata = {"name": "blink", "fps": 30, "duration": 12, "target": "GC9A01", "type": "eye"}
 
 
-track.add_keyframe(0, [0, 0])
+#
+# UUID Binding
+#
+# CTRL_EYE       = 1
+# EYE_LID_TOP    = 2
+#
+
+track = AnimationTrack(
+    2, "position", [AnimationKeyframe(0, [0, 0]), AnimationKeyframe(6, [0, 80]), AnimationKeyframe(12, [0, 0])]
+)
 
 
-track.add_keyframe(6, [0, 80])
-
-
-track.add_keyframe(12, [0, 0])
-
-
-clip.add_track(track)
+clip.tracks.append(track)
 
 
 writer = AnimationPackageWriter()
 
 
-binary = writer.build(clip, {"name": "blink", "target": "GC9A01", "fps": 30, "type": "eye"})
+binary = writer.write(clip)
 
 
 with open("blink.hbcanim", "wb") as f:

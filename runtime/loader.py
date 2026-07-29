@@ -1,52 +1,30 @@
 """
-HBC Runtime Loader Prototype
+HBC Runtime Loader
 
 Version:
-    HBC v0.2.7.6.4
+    HBC v0.2.8.7.2
 
-Load .hbcanim package
-
-Package Structure:
-
-HBCA Package Header
-
-    |
-    +-- Version
-    |
-    +-- Metadata Size
-    |
-    +-- Metadata
-
-    |
-    +-- Animation Binary
-
-            |
-            +-- HBCA Header
-            |
-            +-- FPS
-            |
-            +-- Duration
-            |
-            +-- Track Count
-            |
-            +-- Track Data
-
-    |
-    +-- CRC32
-
+UUID Layer Binding Loader
 
 """
 
 import struct
-import json
+import zlib
 
 
-from .clip import RuntimeAnimationClip, RuntimeTrack, RuntimeKeyframe
+from animation.track import AnimationTrack
+
+# from animation.ir import AnimationKeyframe
+from runtime.keyframe import RuntimeKeyframe
+
+from animation.clip import AnimationClip
+
+MAGIC = b"HBCA"
+
+VERSION = 2
 
 
 class RuntimeLoader:
-
-    MAGIC = b"HBCA"
 
     def load(self, filename):
 
@@ -56,160 +34,116 @@ class RuntimeLoader:
 
         offset = 0
 
-        # =========================
-        # Package Header
-        # =========================
+        #
+        # Magic
+        #
 
-        magic = data[offset : offset + 4]
+        magic = data[0:4]
 
         offset += 4
 
-        if magic != self.MAGIC:
+        if magic != MAGIC:
 
-            raise Exception("Invalid HBCA Package")
+            raise Exception("Invalid Animation Magic")
 
         #
-        # Package Version
+        # Version
         #
 
-        version = struct.unpack("I", data[offset : offset + 4])[0]
+        (version,) = struct.unpack_from("<I", data, offset)
 
         offset += 4
 
-        #
-        # Metadata Size
-        #
+        if version != VERSION:
 
-        meta_size = struct.unpack("I", data[offset : offset + 4])[0]
-
-        offset += 4
+            raise Exception(f"Unsupported version {version}")
 
         #
         # Metadata
         #
 
-        meta_bytes = data[offset : offset + meta_size]
-
-        offset += meta_size
-
-        metadata = json.loads(meta_bytes.decode("utf-8"))
-
-        clip = RuntimeAnimationClip()
-
-        clip.version = version
-
-        clip.metadata = metadata
-
-        # =========================
-        # Animation Binary Header
-        # =========================
-
-        anim_magic = data[offset : offset + 4]
-
-        offset += 4
-
-        if anim_magic != self.MAGIC:
-
-            raise Exception("Invalid Animation Binary")
-
-        #
-        # Animation Version
-        #
-
-        anim_version = struct.unpack("B", data[offset : offset + 1])[0]
-
-        offset += 1
-
-        #
-        # FPS
-        #
-
-        fps = struct.unpack("H", data[offset : offset + 2])[0]
+        (name_len,) = struct.unpack_from("<H", data, offset)
 
         offset += 2
 
-        #
-        # Duration
-        #
+        name = data[offset : offset + name_len].decode("utf-8")
 
-        duration = struct.unpack("I", data[offset : offset + 4])[0]
+        offset += name_len
+
+        fps, duration = struct.unpack_from("<II", data, offset)
+
+        offset += 8
+
+        (track_count,) = struct.unpack_from("<I", data, offset)
 
         offset += 4
 
+        clip = AnimationClip()
+
+        clip.metadata = {"name": name, "fps": fps, "duration": duration}
+
         #
-        # Track Count
+        # Tracks
         #
 
-        track_count = struct.unpack("H", data[offset : offset + 2])[0]
-
-        offset += 2
-
-        print("Animation Header:")
-
-        print(" Version:", anim_version)
-
-        print(" FPS:", fps)
-
-        print(" Duration:", duration)
-
-        print(" Track Count:", track_count)
-
-        # =========================
-        # Track Data
-        # =========================
-
-        for _ in range(track_count):
+        for i in range(track_count):
 
             #
-            # Target
+            # UUID
             #
 
-            target_len = data[offset]
+            (layer_id,) = struct.unpack_from("<I", data, offset)
 
-            offset += 1
-
-            target = data[offset : offset + target_len].decode("utf-8")
-
-            offset += target_len
+            offset += 4
 
             #
             # Property
             #
 
-            prop_len = data[offset]
-
-            offset += 1
-
-            property_name = data[offset : offset + prop_len].decode("utf-8")
-
-            offset += prop_len
-
-            #
-            # Key Count
-            #
-
-            key_count = struct.unpack("H", data[offset : offset + 2])[0]
+            (prop_len,) = struct.unpack_from("<H", data, offset)
 
             offset += 2
 
-            track = RuntimeTrack(target, property_name)
+            prop = data[offset : offset + prop_len].decode("utf-8")
+
+            offset += prop_len
 
             #
             # Keyframes
             #
 
-            for _ in range(key_count):
+            (key_count,) = struct.unpack_from("<I", data, offset)
 
-                frame = struct.unpack("H", data[offset : offset + 2])[0]
+            offset += 4
 
-                offset += 2
+            keys = []
 
-                x, y = struct.unpack("ff", data[offset : offset + 8])
+            for k in range(key_count):
+
+                (frame,) = struct.unpack_from("<I", data, offset)
+
+                offset += 4
+
+                x, y = struct.unpack_from("<ff", data, offset)
 
                 offset += 8
 
-                track.add_keyframe(RuntimeKeyframe(frame, [x, y]))
+                keys.append(RuntimeKeyframe(frame, [x, y]))
 
-            clip.add_track(track)
+            track = AnimationTrack(layer_id, prop, keys)
+
+            clip.tracks.append(track)
+
+        #
+        # CRC verify
+        #
+
+        (stored_crc,) = struct.unpack_from("<I", data, offset)
+
+        calc_crc = zlib.crc32(data[:-4])
+
+        if stored_crc != calc_crc:
+
+            raise Exception("CRC mismatch")
 
         return clip

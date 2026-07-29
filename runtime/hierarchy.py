@@ -2,11 +2,10 @@
 HBC Runtime Layer Hierarchy
 
 Version:
-    HBC v0.2.8.7
+    HBC v0.2.8.7.2
 
 
-Layer tree management
-
+UUID based layer tree
 
 """
 
@@ -17,19 +16,33 @@ class LayerTree:
 
     def __init__(self):
 
+        #
+        # UUID index
+        #
+
         self.layers = {}
 
-    def add_layer(self, layer_id, parent_id=None):
-
-        node = LayerNode(layer_id, parent_id)
-
-        self.layers[layer_id] = node
-
         #
-        # attach parent
+        # Name index
+        #
+        # only for debug
         #
 
-        if parent_id:
+        self.names = {}
+
+    def add_layer(self, uuid, name, parent_id=None):
+
+        node = LayerNode(uuid, name, parent_id)
+
+        self.layers[uuid] = node
+
+        self.names[name] = uuid
+
+        #
+        # Attach parent
+        #
+
+        if parent_id is not None:
 
             parent = self.layers.get(parent_id)
 
@@ -39,9 +52,19 @@ class LayerTree:
 
         return node
 
-    def get(self, layer_id):
+    def get(self, uuid):
 
-        return self.layers.get(layer_id)
+        return self.layers.get(uuid)
+
+    def find_name(self, name):
+
+        uuid = self.names.get(name)
+
+        if uuid is None:
+
+            return None
+
+        return self.get(uuid)
 
     def roots(self):
 
