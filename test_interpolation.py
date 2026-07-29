@@ -1,16 +1,13 @@
-from transform.keyframe import KeyframeTrack
+from runtime.interpolation import InterpolationEngine
 
-track = KeyframeTrack("position")
-
-
-track.add(0, [120, 120])
+engine = InterpolationEngine()
 
 
-track.add(30, [150, 120])
+modes = ["linear", "ease_in", "ease_out", "ease_in_out", "hold"]
 
 
-for frame in [0, 5, 15, 30]:
+for mode in modes:
 
-    value = track.sample(frame)
+    value = engine.interpolate(0, 100, 0.5, mode)
 
-    print("Frame:", frame, "Value:", value)
+    print(mode, value)
