@@ -19,6 +19,8 @@ Opacity
 
 """
 
+from .interpolation import Interpolator
+
 
 class Keyframe:
 
@@ -93,3 +95,39 @@ class KeyframeTrack:
     def __repr__(self):
 
         return f"KeyframeTrack(" f"{self.property_name}, " f"{len(self.keyframes)} frames)"
+
+    def sample(self, frame):
+        """
+        Get value at specific frame
+        """
+
+        if len(self.keyframes) == 0:
+            return None
+
+        if frame <= self.keyframes[0].time:
+
+            return self.keyframes[0].value
+
+        if frame >= self.keyframes[-1].time:
+
+            return self.keyframes[-1].value
+
+        for i in range(len(self.keyframes) - 1):
+
+            k0 = self.keyframes[i]
+
+            k1 = self.keyframes[i + 1]
+
+            if k0.time <= frame and frame <= k1.time:
+
+                t = (frame - k0.time) / (k1.time - k0.time)
+
+                if isinstance(k0.value, list):
+
+                    return Interpolator.linear_vector(k0.value, k1.value, t)
+
+                else:
+
+                    return Interpolator.linear(k0.value, k1.value, t)
+
+        return None
