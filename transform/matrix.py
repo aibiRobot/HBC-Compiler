@@ -1,138 +1,75 @@
 """
-HBC Transform System
-Matrix2D Implementation
+HBC Matrix2D
 
 Version:
-    HBC v0.2.6-alpha1
+    HBC v0.2.8.7
 
-Description:
-    2D Affine Transformation Matrix
 
-Matrix format:
-
-| a  c  tx |
-| b  d  ty |
-| 0  0  1  |
-
-x' = a*x + c*y + tx
-y' = b*x + d*y + ty
+2D affine transform matrix
 
 """
 
-import math
-
 
 class Matrix2D:
-    """
-    2D Affine Matrix
-
-    Used for:
-        - Position
-        - Rotation
-        - Scale
-        - Parent Transform inheritance
-    """
 
     def __init__(self, a=1.0, b=0.0, c=0.0, d=1.0, tx=0.0, ty=0.0):
 
         self.a = a
+
         self.b = b
+
         self.c = c
+
         self.d = d
+
         self.tx = tx
+
         self.ty = ty
 
-    # -------------------------
-    # Factory Methods
-    # -------------------------
-
-    @staticmethod
-    def identity():
-        """
-        Identity Matrix
-        """
-
-        return Matrix2D()
-
-    @staticmethod
-    def translation(x, y):
-        """
-        Create translation matrix
-        """
-
-        return Matrix2D(1, 0, 0, 1, x, y)
-
-    @staticmethod
-    def scale(sx, sy):
-        """
-        Create scale matrix
-        """
-
-        return Matrix2D(sx, 0, 0, sy, 0, 0)
-
-    @staticmethod
-    def rotation(angle):
-        """
-        Create rotation matrix
-
-        angle:
-            degree
-        """
-
-        rad = math.radians(angle)
-
-        cos_v = math.cos(rad)
-        sin_v = math.sin(rad)
-
-        return Matrix2D(cos_v, sin_v, -sin_v, cos_v, 0, 0)
-
-    # -------------------------
-    # Matrix Operations
-    # -------------------------
-
-    def multiply(self, other):
+    def __mul__(self, other):
         """
         Matrix multiplication
 
-        result = self * other
+
+        self * other
+
+
+        | a c tx |
+        | b d ty |
+        | 0 0  1 |
+
+
         """
 
-        return Matrix2D(
-            self.a * other.a + self.c * other.b,
-            self.b * other.a + self.d * other.b,
-            self.a * other.c + self.c * other.d,
-            self.b * other.c + self.d * other.d,
-            self.a * other.tx + self.c * other.ty + self.tx,
-            self.b * other.tx + self.d * other.ty + self.ty,
-        )
+        if not isinstance(other, Matrix2D):
 
-    def transform_point(self, x, y):
-        """
-        Transform point
+            raise TypeError("Matrix2D can only multiply Matrix2D")
 
-        return:
-            (x', y')
-        """
+        result = Matrix2D()
 
-        nx = self.a * x + self.c * y + self.tx
+        result.a = self.a * other.a + self.c * other.b
 
-        ny = self.b * x + self.d * y + self.ty
+        result.b = self.b * other.a + self.d * other.b
 
-        return nx, ny
+        result.c = self.a * other.c + self.c * other.d
 
-    # -------------------------
-    # Debug
-    # -------------------------
+        result.d = self.b * other.c + self.d * other.d
 
-    def to_list(self):
+        result.tx = self.a * other.tx + self.c * other.ty + self.tx
 
-        return [[self.a, self.c, self.tx], [self.b, self.d, self.ty], [0, 0, 1]]
+        result.ty = self.b * other.tx + self.d * other.ty + self.ty
+
+        return result
+
+    def copy(self):
+
+        return Matrix2D(self.a, self.b, self.c, self.d, self.tx, self.ty)
 
     def __repr__(self):
 
         return (
             "Matrix2D(\n"
-            f" [{self.a:.3f}, {self.c:.3f}, {self.tx:.3f}]\n"
-            f" [{self.b:.3f}, {self.d:.3f}, {self.ty:.3f}]\n"
+            f"  [{self.a:.3f}, {self.c:.3f}, {self.tx:.3f}]\n"
+            f"  [{self.b:.3f}, {self.d:.3f}, {self.ty:.3f}]\n"
             ")"
         )

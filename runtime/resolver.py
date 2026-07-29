@@ -2,12 +2,10 @@
 HBC Runtime Transform Resolver
 
 Version:
-    HBC v0.2.8.4
+    HBC v0.2.8.6
 
 
-Resolve animation properties
-into Matrix2D
-
+Resolve multiple transform properties
 
 """
 
@@ -27,31 +25,10 @@ class TransformResolver:
         self.state = TransformState()
 
     def resolve(self, properties):
-        """
-        properties:
 
-        {
-            "position":[x,y],
+        for name, value in properties.items():
 
-            "scale":[sx,sy],
-
-            "rotation":deg
-
-        }
-
-        """
-
-        if "position" in properties:
-
-            self.state.position = properties["position"]
-
-        if "scale" in properties:
-
-            self.state.scale = properties["scale"]
-
-        if "rotation" in properties:
-
-            self.state.rotation = properties["rotation"]
+            self.state.set_property(name, value)
 
         return self.build_matrix()
 
