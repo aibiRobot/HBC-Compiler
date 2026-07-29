@@ -33,5 +33,6 @@ class EIRExporter:
             "render_order": node.render_order,
             "geometry": node.geometry,
             "style": node.style,
+            "transform": {"position": {"x": 0, "y": 0}, "scale": {"x": 1, "y": 1}, "rotation": 0},
             "animation": node.animation,
         }

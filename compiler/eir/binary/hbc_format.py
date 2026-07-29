@@ -1,0 +1,10 @@
+ELLIPSE = 1
+
+RECTANGLE = 2
+
+PATH = 3
+
+
+MAGIC = b"HBC1"
+
+VERSION = 1

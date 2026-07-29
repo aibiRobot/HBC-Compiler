@@ -1,0 +1,586 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+
+    "title": "HBC EIR Format Specification v0.1",
+
+    "description": "Embedded Intermediate Representation format for HBC Compiler",
+
+    "type": "object",
+
+    "required": [
+        "version",
+        "canvas",
+        "nodes"
+    ],
+
+
+    "properties": {
+
+
+        "version":
+        {
+            "type": "string",
+
+            "description":
+            "EIR format version",
+
+            "examples":
+            [
+                "0.1"
+            ]
+        },
+
+
+        "canvas":
+        {
+            "$ref": "#/$defs/canvas"
+        },
+
+
+        "nodes":
+        {
+            "type": "array",
+
+            "items":
+            {
+                "$ref": "#/$defs/node"
+            }
+        }
+
+    },
+
+
+    "$defs":
+    {
+
+
+        "canvas":
+        {
+            "type": "object",
+
+            "required":
+            [
+                "width",
+                "height",
+                "fps"
+            ],
+
+
+            "properties":
+            {
+
+                "width":
+                {
+                    "type": "integer",
+
+                    "minimum":1
+                },
+
+
+                "height":
+                {
+                    "type": "integer",
+
+                    "minimum":1
+                },
+
+
+                "fps":
+                {
+                    "type": "number",
+
+                    "minimum":1
+                }
+
+            }
+        },
+
+
+
+        "node":
+        {
+
+            "type":"object",
+
+
+            "required":
+            [
+                "id",
+                "type",
+                "render_order",
+                "geometry",
+                "style",
+                "transform",
+                "animation"
+            ],
+
+
+
+            "properties":
+            {
+
+
+                "id":
+                {
+                    "type":"string"
+                },
+
+
+                "type":
+                {
+                    "type":"string",
+
+                    "enum":
+                    [
+                        "ELLIPSE",
+                        "RECTANGLE",
+                        "PATH"
+                    ]
+                },
+
+
+
+                "render_order":
+                {
+                    "type":"integer"
+                },
+
+
+
+                "geometry":
+                {
+                    "$ref":
+                    "#/$defs/geometry"
+                },
+
+
+
+                "style":
+                {
+                    "$ref":
+                    "#/$defs/style"
+                },
+
+
+
+                "transform":
+                {
+                    "$ref":
+                    "#/$defs/transform"
+                },
+
+
+
+                "animation":
+                {
+                    "$ref":
+                    "#/$defs/animation"
+                }
+
+            }
+        },
+
+
+
+
+        "geometry":
+        {
+
+            "oneOf":
+            [
+
+                {
+                    "$ref":
+                    "#/$defs/ellipse"
+                },
+
+
+                {
+                    "$ref":
+                    "#/$defs/rectangle"
+                },
+
+
+                {
+                    "$ref":
+                    "#/$defs/path"
+                }
+
+            ]
+
+        },
+
+
+
+        "ellipse":
+        {
+
+            "type":"object",
+
+            "required":
+            [
+                "cx",
+                "cy",
+                "radius"
+            ],
+
+
+            "properties":
+            {
+
+                "cx":
+                {
+                    "type":"number"
+                },
+
+
+                "cy":
+                {
+                    "type":"number"
+                },
+
+
+                "radius":
+                {
+                    "type":"number",
+
+                    "minimum":0
+                }
+
+            }
+
+        },
+
+
+
+
+
+        "rectangle":
+        {
+
+            "type":"object",
+
+
+            "required":
+            [
+                "x",
+                "y",
+                "width",
+                "height"
+            ],
+
+
+
+            "properties":
+            {
+
+                "x":
+                {
+                    "type":"number"
+                },
+
+
+                "y":
+                {
+                    "type":"number"
+                },
+
+
+                "width":
+                {
+                    "type":"number"
+                },
+
+
+                "height":
+                {
+                    "type":"number"
+                }
+
+            }
+
+        },
+
+
+
+
+
+        "path":
+        {
+
+            "type":"object",
+
+            "required":
+            [
+                "points"
+            ],
+
+
+            "properties":
+            {
+
+                "points":
+                {
+                    "type":"array",
+
+                    "items":
+                    {
+                        "type":"object",
+
+                        "properties":
+                        {
+
+                            "x":
+                            {
+                                "type":"number"
+                            },
+
+
+                            "y":
+                            {
+                                "type":"number"
+                            }
+
+                        }
+                    }
+                }
+
+            }
+
+        },
+
+
+
+
+
+
+        "style":
+        {
+
+            "type":"object",
+
+
+            "properties":
+            {
+
+
+                "fill":
+                {
+                    "$ref":
+                    "#/$defs/fill"
+                },
+
+
+                "stroke":
+                {
+                    "$ref":
+                    "#/$defs/stroke"
+                }
+
+            }
+
+        },
+
+
+
+
+
+        "fill":
+        {
+
+            "type":"object",
+
+            "properties":
+            {
+
+                "color":
+                {
+                    "type":"string",
+
+                    "pattern":
+                    "^[0-9A-Fa-f]{6}$"
+                },
+
+
+                "opacity":
+                {
+                    "type":"number",
+
+                    "minimum":0,
+
+                    "maximum":1
+                }
+
+            }
+
+        },
+
+
+
+
+
+        "stroke":
+        {
+
+            "type":"object",
+
+            "properties":
+            {
+
+                "color":
+                {
+                    "type":"string",
+
+                    "pattern":
+                    "^[0-9A-Fa-f]{6}$"
+                },
+
+
+                "width":
+                {
+                    "type":"number",
+
+                    "minimum":0
+                }
+
+            }
+
+        },
+
+
+
+
+
+
+
+        "transform":
+        {
+
+            "type":"object",
+
+
+            "properties":
+            {
+
+                "position":
+                {
+                    "$ref":
+                    "#/$defs/vector2"
+                },
+
+
+                "scale":
+                {
+                    "$ref":
+                    "#/$defs/vector2"
+                },
+
+
+                "rotation":
+                {
+                    "type":"number"
+                }
+
+            }
+
+        },
+
+
+
+
+
+        "vector2":
+        {
+
+            "type":"object",
+
+            "properties":
+            {
+
+                "x":
+                {
+                    "type":"number"
+                },
+
+
+                "y":
+                {
+                    "type":"number"
+                }
+
+            }
+
+        },
+
+
+
+
+
+
+        "animation":
+        {
+
+            "type":"object",
+
+
+            "properties":
+            {
+
+                "keyframes":
+                {
+                    "type":"array",
+
+                    "items":
+                    {
+                        "$ref":
+                        "#/$defs/keyframe"
+                    }
+                }
+
+            }
+
+        },
+
+
+
+
+
+        "keyframe":
+        {
+
+            "type":"object",
+
+            "required":
+            [
+                "time",
+                "property",
+                "value"
+            ],
+
+
+            "properties":
+            {
+
+                "time":
+                {
+                    "type":"number"
+                },
+
+
+                "property":
+                {
+                    "type":"string"
+                },
+
+
+                "value":
+                {}
+
+            }
+
+        }
+
+
+    }
+
+}
